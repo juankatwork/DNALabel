@@ -38,7 +38,9 @@ namespace DNALabelSync
             {
                 result = await app.AcquireTokenForClient(scopes).ExecuteAsync(cts.Token);
                 string accessToken = result.AccessToken;
+                DateTime accessTokenExpiration = DateTimeOffset.FromUnixTimeSeconds(result.ExpiresOn.ToUnixTimeSeconds()).UtcDateTime;
                 GlblSettings.AccessToken = accessToken;
+                GlblSettings.AccessTokenExpiration = accessTokenExpiration;
                 _settingsMgr.SaveSettings(GlblSettings);
                 Console.WriteLine(accessToken);
             }

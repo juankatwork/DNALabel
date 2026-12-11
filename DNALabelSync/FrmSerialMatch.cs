@@ -198,6 +198,17 @@ namespace DNALabelSync
                     {
                         lblStatus.Text = "Success - Label printing disabled.";
                     }
+                    if (HasTokenExpired())
+                    {
+                        if (await bc.GetAccessToken())
+                        {
+                            toolStripStatusLabel1.Text = "Access Token retrieved successfully.";
+                        }
+                        else
+                        {
+                            toolStripStatusLabel1.Text = "Failed to retrieve Access Token.";
+                        }
+                    }
                     BcApiResult result = await bc.PostSerialTrackerToBusinessCentral(slt);
                     if (result.Success )
                     {
@@ -214,6 +225,14 @@ namespace DNALabelSync
             {
                 MessageBox.Show(ex.Message);
             }
+        }
+        private bool HasTokenExpired()
+        {
+            if (bc.GlblSettings.AccessTokenExpiration < DateTime.Now)
+            {
+                return true;
+            }
+            return false;   
         }
         private void ClearForm()
         {
