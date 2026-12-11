@@ -78,7 +78,11 @@ namespace DNALabelSync
             set { m_UseIronPrintPDFLibrary = value; }
             get { return m_UseIronPrintPDFLibrary; }
         }
-
+        [CategoryAttribute("Daily Configuration"), DescriptionAttribute("Test Mode")]
+        public bool TestMode
+        {
+            get;set;
+        }
 
 
         [Browsable(true)]

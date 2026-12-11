@@ -339,6 +339,7 @@ namespace DNALabelSync
             // checkBoxTestMode
             // 
             this.checkBoxTestMode.AutoSize = true;
+            this.checkBoxTestMode.Enabled = false;
             this.checkBoxTestMode.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.checkBoxTestMode.Location = new System.Drawing.Point(522, 14);
             this.checkBoxTestMode.Margin = new System.Windows.Forms.Padding(2);

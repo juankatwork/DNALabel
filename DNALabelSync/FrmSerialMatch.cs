@@ -52,6 +52,7 @@ namespace DNALabelSync
             {
                 MessageBox.Show(ex.Message);
             }
+            checkBoxTestMode.Checked = GlblSettings.TestMode;
             textBoxProductionDate.Text = DateTime.Today.ToShortDateString();
             LogMsgToRichTextBox(string.Format("Production Date set to {0}", textBoxProductionDate.Text));
             if (false == m_dataClass.Connect(GlblSettings.ConnectionString))
