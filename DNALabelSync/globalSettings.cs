@@ -145,6 +145,8 @@ namespace DNALabelSync
 
         [CategoryAttribute("Business Central"), DescriptionAttribute("Access Token Expiration")]
         public DateTime AccessTokenExpiration { set; get; }
+        [CategoryAttribute("Business Central"), DescriptionAttribute("Refresh Interval")]
+        public int ReFreshTokenInterval { set; get; }
 
     }
    

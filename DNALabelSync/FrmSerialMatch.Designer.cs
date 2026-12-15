@@ -505,6 +505,7 @@ namespace DNALabelSync
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "FrmSerialMatch";
             this.Text = "FrmSerialMatch";
+            this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.FrmSerialMatch_FormClosed);
             this.Load += new System.EventHandler(this.FrmSerialMatch_Load);
             this.splitContainer1.Panel1.ResumeLayout(false);
             this.splitContainer1.Panel2.ResumeLayout(false);

@@ -13,11 +13,20 @@ namespace DNALabelSync
     public partial class FrmSerialMatch : Form
     {
         private DatabaseClass m_dataClass = new DatabaseClass();
+        private  System.Windows.Forms.Timer _refreshTimer = new System.Windows.Forms.Timer
+        {
+            Interval = 30 * 60 * 1000 // 1/2 hour
+        };
         BCConnect bc = new BCConnect();
         public GlobalSettings GlblSettings
         {
             set;
             get;
+        }
+        private void SetRefreshInterval(int minutes)
+        {
+            if (minutes < 1) throw new ArgumentOutOfRangeException(nameof(minutes));
+            _refreshTimer.Interval = minutes * 60 * 1000;
         }
         bool IsHandle = false;
         bool CanPrintLabel = false;
@@ -46,12 +55,13 @@ namespace DNALabelSync
             try
             {
                 m_dataClass.Connect(GlblSettings.ConnectionString);
-              
+
             }
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message);
             }
+
             checkBoxTestMode.Checked = GlblSettings.TestMode;
             textBoxProductionDate.Text = DateTime.Today.ToShortDateString();
             LogMsgToRichTextBox(string.Format("Production Date set to {0}", textBoxProductionDate.Text));
@@ -68,27 +78,49 @@ namespace DNALabelSync
                 this.ActiveControl = textBoxPreprintedBarcode;
                 this.textBoxPreprintedBarcode.Focus();
                 LoadSerialTracker();
-                
+
                 IsDatabaseLoggedIn = true;
                 CanPrintLabel = true;
                 lblCurrentAssemblyLine.Text = GlblSettings.AssemblyLine;
                 lblCurrentModel.Text = GlblSettings.ModelNumber;
             }
-           
-            bc.GlblSettings = GlblSettings;
-            if (await bc.GetAccessToken())
+            if (GlblSettings.ReFreshTokenInterval > 0)
             {
-                toolStripStatusLabel1.Text = "Access Token retrieved successfully.";
+                SetRefreshInterval(GlblSettings.ReFreshTokenInterval);
             }
-            else
+            try
             {
-                toolStripStatusLabel1.Text = "Failed to retrieve Access Token.";
+                _refreshTimer.Tick += async (s, ev) => await RefreshTokenAsync();
+                await RefreshTokenAsync();
+                _refreshTimer.Start();
             }
+            catch (Exception ex)
+            {
+                toolStripStatusLabel1.Text = "Failed to retrieve Access Token." + ex.Message;
 
+            }
         }
-       
 
-     
+        private async Task RefreshTokenAsync()
+        {
+            try
+            {
+                bc.GlblSettings = GlblSettings;
+                if (await bc.GetAccessToken())
+                {
+                    toolStripStatusLabel1.Text = "Access Token retrieved successfully." + DateTime.Now.ToString();
+                }
+                else
+                {
+                    toolStripStatusLabel1.Text = "Failed to retrieve Access Token.";
+                }   
+            }
+            catch (Exception ex)
+            {
+                toolStripStatusLabel1.Text = ex.Message;
+            }
+        }
+
 
         private bool ValidatePreprintedLabel(string labelText)
         {
@@ -419,6 +451,10 @@ namespace DNALabelSync
 
            
         }
-       
+
+        private void FrmSerialMatch_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            _refreshTimer.Dispose();
+        }
     }
 }
