@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Printing;
 using System.IO;
@@ -43,9 +44,11 @@ namespace DNALabelSync
         {
             List<Serial_No__Tracker> listOfTracker = m_dataClass.LoadSerialTracker(int.Parse(GlblSettings.AssemblyLine),true);
             if (listOfTracker != null)
-            {
-                SortableBindingList<Serial_No__Tracker> lot = new SortableBindingList<Serial_No__Tracker>(listOfTracker);
+            {   SortableBindingList<Serial_No__Tracker> lot = new SortableBindingList<Serial_No__Tracker>(listOfTracker);
+                PropertyDescriptor prop = TypeDescriptor.GetProperties(typeof(Serial_No__Tracker))["Production_Date_Time"];
+                ((IBindingList)lot).ApplySort(prop, ListSortDirection.Descending);
                 dataGridViewLabelHistory.DataSource = lot;
+               
                 LabelCount = lot.Count();
                 labelCountToday.Text = string.Format("{0}", LabelCount);
             }
@@ -215,7 +218,7 @@ namespace DNALabelSync
                 slt.Location = m_dataClass.GetAssemblyLineLocation((int)slt.Assembly_Line_No_);
                 slt.Engine_Serial_No_ = engineSerial;
                 slt.Serial_No_ = serialNo;
-                slt.Production_Date_Time = DateTime.Parse(textBoxProductionDate.Text);
+                slt.Production_Date_Time = DateTime.Now;
                 lblStatus.ForeColor = Color.Black;
                 if (!m_dataClass.InsertSerialInfo(slt))
                 {
